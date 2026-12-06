@@ -1,0 +1,275 @@
+{% extends 'Company/COMPANY HOME.html' %}
+{% block body %}
+
+<style>
+    #interview-management-zone {
+        color: #e2e8f0;
+        animation: zoneFade 0.6s ease-in-out;
+    }
+
+    @keyframes zoneFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    #interview-management-zone .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #f59e0b;
+        margin-right: 10px;
+    }
+
+    #interview-management-zone .is-confirmed .status-dot {
+        background: #10b981;
+        box-shadow: 0 0 8px #10b981;
+    }
+
+    #interview-management-zone .dossier-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    #interview-management-zone .dossier-card {
+        background: var(--dp-gray, #1e293b);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 20px;
+        overflow: hidden;
+        transition: 0.3s;
+    }
+
+    #interview-management-zone .dossier-card:hover {
+        border-color: var(--dp-red, #dc2626);
+    }
+
+    /* --- Command Buttons --- */
+    #interview-management-zone .cmd-bar {
+        display: flex;
+        padding: 20px;
+        gap: 10px;
+        background: rgba(0,0,0,0.1);
+    }
+
+    #interview-management-zone .btn-base {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+        text-align: center;
+    }
+
+    #interview-management-zone .btn-schedule-trigger { background: #fff; color: #0f172a; }
+    #interview-management-zone .btn-schedule-trigger:hover { background: #10b981; color: #fff; }
+
+    #interview-management-zone .btn-drop { background: transparent; color: #64748b; border: 1px solid #334155; }
+    #interview-management-zone .btn-drop:hover { color: #ef4444; border-color: #ef4444; }
+
+    /* --- Re-Engineered Modal --- */
+    #schedule-overlay-portal {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(15, 23, 42, 0.9);
+        backdrop-filter: blur(8px);
+        z-index: 99999;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .config-terminal {
+        background: #1e293b;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 24px;
+        width: 90%;
+        max-width: 450px;
+        padding: 35px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .config-terminal h3 { font-family: 'Oswald', sans-serif; margin-bottom: 25px; color: #fff; text-align: center; }
+
+    .input-group-zone { margin-bottom: 15px; }
+    .input-group-zone label { font-size: 0.65rem; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 5px; }
+
+    .terminal-input {
+        width: 100%;
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 12px;
+        color: #fff;
+        outline: none;
+    }
+
+    .terminal-input:focus { border-color: #38BDF8; }
+
+    .btn-finalize {
+        width: 100%;
+        padding: 16px;
+        background: #dc2626;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .btn-finalize:hover { background: #b91c1c; }
+</style>
+
+<div id="interview-management-zone">
+    <div class="mb-4">
+        <h2 class="fw-900">Shortlist <span style="color: #dc2626;">Command</span></h2>
+        <p class=" small">Update session status and interview links for authorized candidates.</p>
+    </div>
+
+    <div class="dossier-grid">
+        {% for interview in data %}
+        <div class="dossier-card {% if interview.link != 'pending' %}is-confirmed{% endif %}">
+            <div style="padding: 25px; border-bottom: 1px solid rgba(255,255,255,0.03); display: flex; align-items: center;">
+                <div class="status-dot"></div>
+                <div>
+                    <h5 class="m-0 fw-bold">{{ interview.CANDIDATE.USER.name }}</h5>
+                    <small class="">{{ interview.VACCANCY.position }}</small>
+                </div>
+            </div>
+
+            <div style="padding: 20px 25px;">
+                <div class="d-flex justify-content-between mb-2">
+                    <small class="text-uppercase fw-bold text-secondary" style="font-size: 0.6rem;">Status</small>
+                    <small class="fw-bold">{{ interview.type|default:"Awaiting Type" }}</small>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-uppercase fw-bold text-secondary" style="font-size: 0.6rem;">Meeting</small>
+                    <small>{% if interview.link != 'pending' %}<a href="{{ interview.link }}" target="_blank" style="color: #38BDF8;">Join Stream</a>{% else %}TBD{% endif %}</small>
+                </div>
+            </div>
+
+            <div class="cmd-bar">
+                <button class="btn-base btn-schedule-trigger"
+                        onclick="launchScheduleModal('{{ interview.id }}', '{{ interview.type }}', '{{ interview.link }}', '{{ interview.date|date:'Y-m-d' }}', '{{ interview.time|time:'H:i' }}')">
+                    <i class="fas fa-calendar-check me-1"></i> Schedule
+                </button>
+                <form action="/myapp/DeleteFromShortlist/{{ interview.id }}/" method="POST" style="flex:1;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-base btn-drop w-100">Drop</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div id="schedule-overlay-portal">
+    <div class="config-terminal">
+        <h3>INTERVIEW <span style="color: #dc2626;">SCHEDULE</span></h3>
+        <form id="schedule_form_element">
+            {% csrf_token %}
+            <input type="hidden" id="modal_id_field" name="id">
+
+            <div class="input-group-zone">
+                <label>Interview Mode</label>
+                <input type="text" id="modal_type_field" name="type" class="terminal-input" placeholder="e.g. Video Interview" required>
+            </div>
+
+            <div class="input-group-zone">
+                <label>Virtual Link</label>
+                <input type="url" id="modal_link_field" name="link" class="terminal-input" placeholder="https://zoom.us/..." required>
+            </div>
+
+            <div class="row">
+                <div class="col-6">
+                    <div class="input-group-zone">
+                        <label>Date</label>
+                        <input type="date" id="modal_date_field" name="date" class="terminal-input" required>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="input-group-zone">
+                        <label>Time</label>
+                        <input type="time" id="modal_time_field" name="time" class="terminal-input" required>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-finalize">CONFIRM SCHEDULE</button>
+        </form>
+        <button class="btn-base btn-drop w-100 mt-3" onclick="shutModal()">CANCEL</button>
+    </div>
+</div>
+
+<script>
+    function launchScheduleModal(id, type, link, date, time) {
+        const portal = document.getElementById('schedule-overlay-portal');
+        portal.style.display = 'flex';
+
+        // Set Values
+        document.getElementById('modal_id_field').value = id;
+        document.getElementById('modal_type_field').value = (type !== 'pending' && type !== 'None') ? type : '';
+        document.getElementById('modal_link_field').value = (link !== 'pending' && link !== 'None') ? link : '';
+        document.getElementById('modal_date_field').value = date;
+        document.getElementById('modal_time_field').value = time;
+
+        const form = document.getElementById('schedule_form_element');
+
+        // Remove any previous listeners to prevent multiple submissions
+        form.onsubmit = null;
+
+        form.onsubmit = function(event) {
+            // 1. STOP the page from refreshing immediately
+            event.preventDefault();
+            event.stopPropagation();
+
+            const payload = new FormData(form);
+
+            // Show loading state on button
+            const submitBtn = form.querySelector('.btn-finalize');
+            const originalText = submitBtn.innerText;
+            submitBtn.innerText = "SYNCHRONIZING...";
+            submitBtn.disabled = true;
+
+            fetch("/myapp/ScheduleInterviewPost/", {
+                method: "POST",
+                body: payload,
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}"
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success' || data.status === 'ok') {
+                    // Success: Only now do we refresh the page
+                    window.location.reload();
+                } else {
+                    submitBtn.innerText = originalText;
+                    submitBtn.disabled = false;
+                    alert("Validation Error: " + data.message);
+                }
+            })
+            .catch(err => {
+                // If it fails, reset the button so the user can try again
+                console.error("Submission error:", err);
+                submitBtn.innerText = originalText;
+                submitBtn.disabled = false;
+                alert("Link Interrupted. Please try again.");
+            });
+
+            return false; // Extra layer to prevent refresh
+        };
+    }
+
+    function shutModal() {
+        document.getElementById('schedule-overlay-portal').style.display = 'none';
+    }
+</script>
+
+{% endblock %}

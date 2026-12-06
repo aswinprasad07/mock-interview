@@ -1,0 +1,410 @@
+{% extends 'company/COMPANY HOME.html' %}
+
+{% block body %}
+<style>
+    /* --- Executive Recruitment Hub Workspace --- */
+    body {
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+        background-color: #0F172A; /* Navy Dark Base */
+        color: #E2E8F0;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    /* --- Command Header --- */
+    .page-header {
+        background: #1E293B;
+        border-radius: 30px;
+        padding: 50px;
+        margin-bottom: 40px;
+        border: 1px solid rgba(56, 189, 248, 0.1);
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+
+    .page-header-icon {
+        width: 90px;
+        height: 90px;
+        background: linear-gradient(135deg, #0F172A 0%, #38BDF8 100%);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        box-shadow: 0 10px 20px rgba(56, 189, 248, 0.2);
+    }
+
+    .page-header h1 {
+        font-size: 2.5em;
+        font-weight: 900;
+        margin: 0;
+        color: #FFFFFF;
+        letter-spacing: -1px;
+    }
+
+    .page-header p {
+        color: #38BDF8;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-size: 0.9em;
+        margin-top: 10px;
+    }
+
+    /* --- Vacancy Asset Card --- */
+    .vacancy-card {
+        background: #1E293B;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        margin-bottom: 40px;
+        overflow: hidden;
+    }
+
+    .vacancy-header {
+        background: #0F172A;
+        padding: 30px 40px;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 25px;
+    }
+
+    .vacancy-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(56, 189, 248, 0.1);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #38BDF8;
+    }
+
+    .vacancy-info h2 {
+        font-size: 1.6em;
+        font-weight: 800;
+        margin: 0;
+        color: #F8FAFC;
+    }
+
+    .vacancy-meta {
+        margin-top: 5px;
+        font-size: 0.85em;
+        color: #94A3B8;
+        font-weight: 600;
+    }
+
+    /* --- Test Section Architecture --- */
+    .test-section {
+        padding: 30px 40px;
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .test-header {
+        background: rgba(15, 23, 42, 0.5);
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        border-left: 5px solid #DC2626; /* Crimson Red Accent */
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .test-title h3 {
+        font-size: 1.1em;
+        font-weight: 800;
+        color: #F8FAFC;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* --- Intelligence Data Grid --- */
+    .candidates-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+
+    .candidates-table th {
+        padding: 15px 20px;
+        color: #64748B;
+        font-size: 0.75rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        text-align: left;
+    }
+
+    .candidates-table tbody tr {
+        background: #0F172A;
+        transition: 0.3s;
+    }
+
+    .candidates-table tbody tr:hover {
+        transform: scale(1.005);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .candidates-table td {
+        padding: 20px;
+        border: none;
+        color: #CBD5E1;
+    }
+
+    .candidates-table td:first-child { border-radius: 15px 0 0 15px; }
+    .candidates-table td:last-child { border-radius: 0 15px 15px 0; }
+
+    /* --- Identity Cell --- */
+    .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .user-avatar {
+        width: 45px;
+        height: 45px;
+        background: #38BDF8;
+        color: #0F172A;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 1.2em;
+    }
+
+    .user-name {
+        font-weight: 700;
+        color: #F8FAFC;
+    }
+
+    /* --- Assessment Badges --- */
+    .mark-badge {
+        background: rgba(255, 255, 255, 0.05);
+        color: #38BDF8;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-weight: 800;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.7rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-approved { background: rgba(16, 185, 129, 0.1); color: #10B981; border: 1px solid #10B981; }
+    .status-pending { background: rgba(245, 158, 11, 0.1); color: #F59E0B; border: 1px solid #F59E0B; }
+    .status-rejected { background: rgba(220, 38, 38, 0.1); color: #DC2626; border: 1px solid #DC2626; }
+
+    /* --- Action Terminal --- */
+    .shortlist-btn {
+        background: #DC2626;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 10px 15px rgba(220, 38, 38, 0.2);
+    }
+
+    .shortlist-btn:hover {
+        background: #B91C1C;
+        transform: translateY(-3px);
+    }
+
+    .shortlisted-label {
+        color: #10B981;
+        font-weight: 800;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* --- Empty States --- */
+    .empty-state {
+        background: #1E293B;
+        border-radius: 30px;
+        padding: 100px 40px;
+        text-align: center;
+        border: 2px dashed rgba(56, 189, 248, 0.1);
+    }
+
+    .empty-icon {
+        width: 100px; height: 100px;
+        background: rgba(56, 189, 248, 0.05);
+        color: #38BDF8;
+        border-radius: 50%;
+        display: flex;
+        align-items: center; justify-content: center;
+        margin: 0 auto 30px;
+    }
+</style>
+{#=============================================#}
+    <style>
+    .vacancy-header {
+    cursor: pointer;
+}
+
+.vacancy-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.4s ease;
+    opacity: 0;
+}
+
+.vacancy-card.active .vacancy-body {
+    max-height: 5000px; /* large enough to fit content */
+    opacity: 1;
+}
+
+    </style>
+
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".vacancy-toggle").forEach(header => {
+        header.addEventListener("click", function () {
+            const card = this.closest(".vacancy-card");
+            card.classList.toggle("active");
+        });
+    });
+});
+</script>
+
+
+{#=============================================#}
+<div class="container">
+{#    <div class="page-header">#}
+{#        <div class="page-header-icon">#}
+{#            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">#}
+{#                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>#}
+{#                <circle cx="9" cy="7" r="4"></circle>#}
+{#                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>#}
+{#                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>#}
+{#            </svg>#}
+{#        </div>#}
+{#        <h1>Candidate Intelligence</h1>#}
+{#        <p>Strategic recruitment overview & applicant tracking</p>#}
+{#    </div>#}
+
+    {% for vacancy in vacancy_data %}
+    <div class="vacancy-card">
+     <div class="vacancy-header vacancy-toggle">
+        <div class="vacancy-header">
+            <div class="vacancy-icon">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                </svg>
+            </div>
+            <div class="vacancy-info">
+                <h2>{{ vacancy.vacancy.position }}</h2>
+                <div class="vacancy-meta">
+                    <i class="fas fa-layer-group me-1"></i> Allocation: {{ vacancy.vacancy.no_of_vaccancy }} Units
+                </div>
+            </div>
+        </div>
+     </div>
+        <div class="vacancy-body">
+            {% for test in vacancy.tests %}
+            <div class="test-section">
+                <div class="test-header">
+                    <div class="test-title">
+                        <h3>{{ test.test.test_name }}</h3>
+                    </div>
+                    <div style="font-size: 0.8em; color: #94A3B8; font-weight: bold;">
+                        <i class="far fa-clock me-1"></i> SESSION: {{ test.test.date }}
+                    </div>
+                </div>
+
+                {% if test.users %}
+                <table class="candidates-table">
+                    <thead>
+                        <tr>
+                            <th>IDENTIFIED CANDIDATE</th>
+                            <th>RAW SCORE</th>
+                            <th>SYSTEM STATUS</th>
+                            <th>COMMAND</th>
+                            <th>REMOVE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user_data in test.users %}
+                        <tr>
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar">
+                                        {{ user_data.user.name|slice:":1"|upper }}
+                                    </div>
+                                    <span class="user-name">{{ user_data.user.name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="mark-badge">{{ user_data.total_mark }}</span>
+                            </td>
+                            <td>
+                                <span class="status-badge {% if user_data.candidate.status == 'Approved' %}status-approved{% elif user_data.candidate.status == 'Pending' %}status-pending{% elif user_data.candidate.status == 'Rejected' %}status-rejected{% else %}status-unknown{% endif %}">
+                                    {{ user_data.candidate.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if user_data.s == 0 %}
+                                <form method="post" action="/myapp/ShortlistCandidate/{{ user_data.user.id }}/{{ user_data.candidate.VACCANCY.id }}/">
+                                    {% csrf_token %}
+                                    <button type="submit" class="shortlist-btn">
+                                        <i class="fas fa-user-plus me-2"></i> Shortlist
+                                    </button>
+                                </form>
+                                {% else %}
+                                    <span class="shortlisted-label">
+                                        <i class="fas fa-check-double me-2"></i> SHORTLISTED
+                                    </span>
+                                {% endif %}
+                            </td>
+                        <td><a href="/myapp/removeCandidate/{{ user_data.candidate.id }}">Remove</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align: center; padding: 40px; color: #64748B;">
+                    <i class="fas fa-info-circle me-2"></i> No candidate data logged for this session.
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not vacancy_data %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fas fa-folder-open fa-3x"></i>
+        </div>
+        <h5>Registry Empty</h5>
+        <p>No active vacancies are currently logging applicant data.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

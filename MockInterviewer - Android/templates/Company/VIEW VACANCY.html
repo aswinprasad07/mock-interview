@@ -1,0 +1,311 @@
+{% extends 'company/COMPANY HOME.html' %}
+
+{% block body %}
+<style>
+    /* --- Blue & Red Theme Overrides --- */
+    .vacancy-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .vacancy-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+    }
+
+    /* Gradient Top Accent */
+    .vacancy-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 4px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+        opacity: 0.6;
+    }
+
+    .vacancy-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--primary-blue);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Modal Styling - Gradient Theme */
+    .modal-content {
+        background-color: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 28px;
+        color: white;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 30px;
+    }
+
+    .modal-header::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 5px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+    }
+
+    .form-control {
+        background: #020617 !important;
+        border: 1px solid #1E293B !important;
+        color: white !important;
+        border-radius: 12px;
+        padding: 12px 15px;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-red) !important;
+        box-shadow: 0 0 0 0.25rem rgba(220, 38, 38, 0.15) !important;
+    }
+
+    /* Gradient Buttons */
+    .btn-gradient {
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+        border: none;
+        color: white;
+        font-weight: 800;
+        transition: 0.3s;
+    }
+
+    .btn-gradient:hover {
+        filter: brightness(1.1);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+        color: white;
+    }
+
+    .btn-outline-blue {
+        border: 1px solid var(--primary-blue);
+        color: var(--primary-blue);
+        transition: 0.3s;
+    }
+
+    .btn-outline-blue:hover {
+        background: var(--primary-blue);
+        color: #000;
+    }
+
+    .btn-outline-red {
+        border: 1px solid var(--primary-red);
+        color: var(--primary-red);
+        transition: 0.3s;
+    }
+
+    .btn-outline-red:hover {
+        background: var(--primary-red);
+        color: white;
+    }
+
+    .fab-add {
+        position: fixed;
+        bottom: 40px;
+        right: 40px;
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, var(--primary-blue), var(--primary-red));
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        box-shadow: 0 10px 30px rgba(220, 38, 38, 0.4);
+        border: none;
+        cursor: pointer;
+        z-index: 1000;
+        transition: 0.4s;
+    }
+
+    .fab-add:hover {
+        transform: scale(1.1) rotate(90deg);
+    }
+
+    .text-light-slate {
+        color: #94A3B8;
+    }
+</style>
+
+<div class="container-fluid px-lg-5 py-5">
+    <a href="/myapp/company_companyhome" class="text-decoration-none text-light-slate small fw-bold">
+            <i class="fas fa-arrow-left me-2"></i> BACK TO DASHBOARD
+        </a>
+    <div class="d-flex justify-content-between align-items-center mb-5">
+
+        <div>
+            <h2 class="text-white fw-800 mb-1">Manage <span style="color: var(--primary-red);">Vacancies</span></h2>
+            <p class="text-light-slate small mb-0">Launch and track your recruitment campaigns</p>
+        </div>
+        <span class="badge rounded-pill px-3 py-2" style="background: rgba(56, 189, 248, 0.1); border: 1px solid var(--primary-blue); color: var(--primary-blue);">
+            TOTAL POSTS: {{ data|length }}
+        </span>
+    </div>
+
+    <div class="vacancy-grid">
+        {% for i in data %}
+        <div class="vacancy-card shadow-lg animate__animated animate__fadeInUp">
+            <div class="p-4 pt-5">
+                <h4 class="text-white fw-800 mb-1">{{ i.position }}</h4>
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <span class="small fw-bold text-light-slate">{{ i.no_of_vaccancy }} Positions</span>
+                    <div style="width: 4px; height: 4px; background: #475569; border-radius: 50%;"></div>
+
+                    {% if  i.end >= d %}
+                         {% if i.start <= d %}
+                    <span class="small fw-bold text-success">Active</span>
+                   {% else %}
+                     <span class="small fw-bold text-info">Upcoming</span>
+                       {% endif %}
+                    {% else %}
+                    <span class="small fw-bold text-danger">Expired</span>
+                    {% endif %}
+                </div>
+
+                <div class="row g-0 mb-4 py-3 border-top border-bottom border-secondary" style="border-color: rgba(255,255,255,0.05) !important;">
+                    <div class="col-6">
+                        <label class="d-block text-light-slate extra-small fw-800 mb-1" style="font-size: 0.65rem; letter-spacing: 1px;">START DATE</label>
+                        <span class="text-white small fw-bold"><i class="far fa-calendar-check me-1 text-info"></i> {{ i.start }}</span>
+                    </div>
+                    <div class="col-6 text-end">
+                        <label class="d-block text-light-slate extra-small fw-800 mb-1" style="font-size: 0.65rem; letter-spacing: 1px;">DEADLINE</label>
+                        <span class="text-white small fw-bold"><i class="far fa-calendar-times me-1 text-danger"></i> {{ i.end }}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mb-4">
+                    <a href="/myapp/view_test_get/{{ i.id }}/" class="btn btn-outline-blue btn-sm w-50 fw-bold py-2">
+                        <i class="fas fa-vial me-1"></i> Set Test
+                    </a>
+                    <a href="/myapp/ViewInterviewQuestions/{{ i.id }}/" class="btn btn-outline-info btn-sm w-50 fw-bold py-2">
+                        <i class="fas fa-comments me-1"></i> Questions
+                    </a>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top border-secondary" style="border-color: rgba(255,255,255,0.05) !important;">
+                    <span class="text-light-slate extra-small fw-bold">ID: #VAC-{{ i.id }}</span>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-dark border-secondary text-info px-3"
+                                onclick="openEditModal('{{ i.id }}', '{{ i.position }}', '{{ i.no_of_vaccancy }}', '{{ i.start|date:'Y-m-d' }}', '{{ i.end|date:'Y-m-d' }}')">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <a href="/myapp/DeleteVacancy/{{ i.id }}" class="btn btn-sm btn-dark border-secondary text-danger px-3" onclick="return confirm('Delete this vacancy?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<button class="fab-add" data-bs-toggle="modal" data-bs-target="#addVacancyModal">
+    <i class="fas fa-plus"></i>
+</button>
+
+<div class="modal fade" id="addVacancyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-2xl">
+            <form action="/myapp/AddVacancy/" method="post">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title fw-800 text-white">Post New <span style="color: var(--primary-red);">Vacancy</span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 p-md-5">
+                    <div class="mb-4">
+                        <label class="form-label small fw-800 text-light-slate">JOB POSITION</label>
+                        <input type="text" name="position" class="form-control" required placeholder="e.g. Senior Backend Engineer">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-800 text-light-slate">NUMBER OF OPENINGS</label>
+                        <input type="number" name="no_of_vaccancy" class="form-control" required min="1" placeholder="1">
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-800 text-light-slate">START DATE</label>
+                            <input type="date" name="start_date" id="add_start" class="form-control" required>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-800 text-light-slate">END DATE</label>
+                            <input type="date" name="end_date" id="add_end" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-gradient w-100 py-3 rounded-3">LAUNCH VACANCY</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editVacancyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-2xl">
+            <form id="editForm" action="" method="post">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title fw-800 text-white">Update <span style="color: var(--primary-blue);">Vacancy</span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 p-md-5">
+                    <div class="mb-4">
+                        <label class="form-label small fw-800 text-light-slate">JOB POSITION</label>
+                        <input type="text" name="position" id="edit_position" class="form-control" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-800 text-light-slate">NUMBER OF OPENINGS</label>
+                        <input type="number" name="no_of_vaccancy" id="edit_count" class="form-control" required min="1">
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-800 text-light-slate">START DATE</label>
+                            <input type="date" name="start_date" id="edit_start" class="form-control" required>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-800 text-light-slate">END DATE</label>
+                            <input type="date" name="end_date" id="edit_end" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-gradient w-100 py-3 rounded-3">SAVE CHANGES</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openEditModal(id, pos, count, start, end) {
+        document.getElementById('editForm').action = "/myapp/EditVacancy/" + id + "/";
+        document.getElementById('edit_position').value = pos;
+        document.getElementById('edit_count').value = count;
+        document.getElementById('edit_start').value = start;
+        document.getElementById('edit_end').value = end;
+
+        var myModal = new bootstrap.Modal(document.getElementById('editVacancyModal'));
+        myModal.show();
+    }
+
+    const validateDates = (startId, endId) => {
+        const start = document.getElementById(startId);
+        const end = document.getElementById(endId);
+        start.addEventListener('change', () => { end.min = start.value; });
+    };
+
+    validateDates('add_start', 'add_end');
+    validateDates('edit_start', 'edit_end');
+</script>
+
+{% endblock %}

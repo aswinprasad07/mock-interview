@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Mock Interview</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-blue: #38BDF8;
+            --primary-red: #DC2626;
+            --dark-bg: #020617;
+            --card-bg: #0F172A;
+            --glass: rgba(15, 23, 42, 0.8);
+        }
+
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Split Screen Layout */
+        .login-wrapper {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* --- Left Side: Visuals --- */
+        .visual-side {
+            flex: 1.2;
+            position: relative;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(220, 38, 38, 0.4) 100%),
+                        url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px;
+        }
+
+        .visual-side::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, transparent, var(--dark-bg));
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-logo {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 3rem;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+        }
+
+        .hero-text {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 450px;
+            line-height: 1.6;
+        }
+
+        /* --- Right Side: Form --- */
+        .form-side {
+            flex: 1;
+            background-color: var(--dark-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            position: relative;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary-blue);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            background-color: #020617 !important;
+            border: 1px solid #1E293B !important;
+            color: white !important;
+            padding: 14px;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-red) !important;
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15) !important;
+        }
+
+        .btn-login {
+            background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: white;
+            transition: 0.4s;
+            margin-top: 20px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(220, 38, 38, 0.3);
+            filter: brightness(1.1);
+        }
+
+        /* Django Messages Styling */
+        .alert {
+            border-radius: 12px;
+            font-size: 0.85rem;
+            border: none;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(220, 38, 38, 0.1);
+            color: #ff9494;
+        }
+
+        .floating-badge {
+            position: absolute;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @media (max-width: 992px) {
+            .visual-side { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+    <div class="visual-side">
+        <div class="visual-content animate__animated animate__fadeInLeft">
+            <h1 class="brand-logo">MOCK <span style="color: var(--primary-red);">INTERVIEW</span></h1>
+            <p class="hero-text">The elite platform for technical assessments and automated recruitment management. Elevate your hiring experience.</p>
+
+            <div class="mt-5">
+                <div class="floating-badge" style="top: 15%; right: 10%;">
+                    <i class="fas fa-users-viewfinder fa-2x text-info"></i>
+                    <div>
+                        <div class="fw-bold">1.2k+ Candidates</div>
+                        <div class="small opacity-50">Assessed this week</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-side">
+        <div class="login-card animate__animated animate__fadeInRight">
+            <h3 class="fw-800 text-white mb-2">Welcome Back</h3>
+            <p class=" small mb-4">Please enter your credentials to access the portal.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-dismissible fade show mb-4 animate__animated animate__shakeX">
+                    <i class="fas fa-circle-exclamation"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form action="/myapp/login_post" method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Username / Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary ">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" name="username" placeholder="john.doe" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label">Password</label>
+                        <a href="/myapp/user_forgotpass" class="text-info small text-decoration-none fw-600">Forgot?</a>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary ">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" class="form-control border-start-0" name="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-login w-100">
+                    Sign In <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </form>
+
+            <div class="text-center mt-5">
+                <p class=" small">New to the platform?</p>
+                <a href="/myapp/company_register" class="btn btn-outline-light btn-sm w-100 py-2 fw-600" style="border-radius: 10px;">
+                    Create New Company Account
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

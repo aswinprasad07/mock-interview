@@ -1,0 +1,204 @@
+{% extends 'Admin/ADMIN HOME.html' %}
+
+{% block body %}
+<style>
+    /* --- User Directory Workspace --- */
+    .user-directory-container {
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    /* --- User Card Styling --- */
+    .user-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .user-card {
+        background: var(--panel-bg);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 30px;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .user-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--primary-blue);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Side Accent Line */
+    .user-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 4px; height: 100%;
+        background: linear-gradient(180deg, var(--primary-blue), transparent);
+        opacity: 0.6;
+    }
+
+    /* User Avatar/Photo Area */
+    .user-identity {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .avatar-frame {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        border: 2px solid var(--primary-blue);
+        padding: 3px;
+        background: #020617;
+    }
+
+    .avatar-frame img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .user-meta h4 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        margin-bottom: 2px;
+        color: #fff;
+        font-size: 1.1rem;
+    }
+
+    .user-id-tag {
+        font-size: 0.7rem;
+        color: var(--primary-blue);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Data Points */
+    .data-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .data-icon {
+        color: var(--primary-red);
+        font-size: 0.85rem;
+        margin-top: 3px;
+    }
+
+    .data-text {
+        font-size: 0.85rem;
+        color: #e2e8f0;
+        line-height: 1.4;
+    }
+
+    .data-label {
+        display: block;
+        font-size: 0.65rem;
+        color: #64748b;
+        text-transform: uppercase;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 100px 0;
+        animation: fadeIn 1s;
+    }
+
+    .empty-icon {
+        font-size: 5rem;
+        color: rgba(255,255,255,0.05);
+        margin-bottom: 20px;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="user-directory-container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="text-white fw-800 mb-1">User <span style="color: var(--primary-red);">Directory</span></h2>
+            <p class="text-white-50 mb-0">Overview of all candidates registered on the ecosystem.</p>
+        </div>
+        <div class="system-status px-3">
+            <span class="small fw-800">{{ data|length }} REGISTERED</span>
+        </div>
+    </div>
+
+    {% if data %}
+    <div class="user-grid">
+        {% for i in data %}
+        <div class="user-card" onclick="window.location='/myapp/admin_user_activity/{{ i.id }}/' ">
+            <div class="user-identity">
+                <div class="avatar-frame shadow-lg">
+                    {% if i.photo %}
+                        <img src="{{ i.photo.url }}" alt="{{ i.name }}">
+                    {% else %}
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-dark rounded-circle">
+                            <i class="fas fa-user text-muted"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="user-meta">
+                    <h4>{{ i.name }}</h4>
+                    <span class="user-id-tag">Candidate ID: #{{ i.id }}</span>
+                </div>
+            </div>
+
+            <div class="user-details-body">
+                <div class="data-row">
+                    <div class="data-icon"><i class="fas fa-envelope-open-text"></i></div>
+                    <div>
+                        <span class="data-label">Communication</span>
+                        <span class="data-text">{{ i.email }}</span>
+                    </div>
+                </div>
+
+                <div class="data-row">
+                    <div class="data-icon"><i class="fas fa-phone-volume"></i></div>
+                    <div>
+                        <span class="data-label">Phone</span>
+                        <span class="data-text">{{ i.phone }}</span>
+                    </div>
+                </div>
+
+                <div class="data-row">
+                    <div class="data-icon"><i class="fas fa-map-location-dot"></i></div>
+                    <div>
+                        <span class="data-label">Permanent Residence</span>
+                        <span class="data-text">
+                            {{ i.place }}, {{ i.post }}<br>
+                            PIN: {{ i.pin }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon animate__animated animate__pulse animate__infinite">
+            <i class="fas fa-user-slash"></i>
+        </div>
+        <h4 class="text-white fw-bold">Zero Entities Found</h4>
+        <p class="text-white-50">The user database is currently empty. No candidates have registered yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

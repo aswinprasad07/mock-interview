@@ -1,0 +1,368 @@
+{% extends 'company/COMPANY HOME.html' %}
+
+{% block body %}
+<style>
+    /* --- Main Container Styling --- */
+    .question-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .question-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        margin-bottom: 25px;
+        transition: 0.3s;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Gradient Top Accent matching the Red-Blue Theme */
+    .question-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 4px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+        opacity: 0.6;
+    }
+
+    .question-card:hover {
+        border-color: var(--primary-blue);
+        transform: translateX(5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .q-number {
+        width: 40px;
+        height: 40px;
+        background: rgba(56, 189, 248, 0.1);
+        color: var(--primary-blue);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .option-pill {
+        background: #020617; /* Deep dark bg */
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 14px;
+        padding: 12px 18px;
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+        color: #94A3B8;
+        display: flex;
+        align-items: center;
+        transition: 0.3s;
+    }
+
+    /* Correct Answer Styling */
+    .option-pill.is-correct {
+        border-color: #34D399; /* Emerald Green */
+        background: rgba(52, 211, 153, 0.05);
+        color: #34D399;
+        box-shadow: 0 0 15px rgba(52, 211, 153, 0.1);
+    }
+
+    .option-letter {
+        font-weight: 800;
+        margin-right: 15px;
+        color: var(--primary-blue);
+        font-size: 0.85rem;
+    }
+
+    .is-correct .option-letter {
+        color: #34D399;
+    }
+
+    .text-light-slate { color: #94A3B8; }
+
+    /* --- Modal & Form Styling --- */
+    .modal-content {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 28px;
+        overflow: hidden;
+    }
+
+    .modal-header::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 5px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+    }
+
+    .form-label {
+        color: #94A3B8;
+        font-weight: 700;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    }
+
+    .form-control, .form-select {
+        background-color: #020617 !important;
+        border: 1px solid #1E293B !important;
+        color: white !important;
+        border-radius: 14px !important;
+        padding: 14px 16px !important;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-red) !important;
+        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1) !important;
+    }
+
+    .option-label-tag {
+        position: absolute;
+        left: 15px;
+        top: -10px;
+        background: var(--card-bg);
+        padding: 0 10px;
+        font-size: 0.65rem;
+        color: var(--primary-blue);
+        font-weight: 800;
+        z-index: 5;
+    }
+
+    .answer-selection-box {
+        background: rgba(56, 189, 248, 0.03);
+        border: 1px dashed rgba(56, 189, 248, 0.3);
+        border-radius: 18px;
+        padding: 25px;
+        margin-top: 20px;
+    }
+
+    /* Red-Blue Gradient Button matching Login/Home */
+    .btn-gradient-submit {
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 16px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.4s;
+    }
+
+    .btn-gradient-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(220, 38, 38, 0.4);
+        filter: brightness(1.1);
+        color: white;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="container-fluid py-5 question-container">
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <a href="javascript:history.back()" class="text-decoration-none text-light-slate small fw-bold">
+                <i class="fas fa-arrow-left me-2 text-info"></i> BACK TO TEST CONFIG
+            </a>
+            <h2 class="text-white fw-800 mt-2">Question <span style="color: var(--primary-red);">Bank</span></h2>
+            <p class="text-light-slate mb-0 small">Construct and curate Multiple Choice Questions for this assessment module.</p>
+        </div>
+        <button class="btn btn-gradient-submit px-4 py-2" style="border-radius: 12px; font-size: 0.85rem;" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+            <i class="fas fa-plus-circle me-2"></i> NEW QUESTION
+        </button>
+    </div>
+
+    {% for i in data %}
+    <div class="question-card p-4 shadow-lg animate__animated animate__fadeInUp">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div class="d-flex gap-3 align-items-start">
+                <div class="q-number">{{ forloop.counter }}</div>
+                <h5 class="text-white fw-bold mt-1" style="line-height: 1.6; font-size: 1.1rem;">{{ i.question }}</h5>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-dark border-secondary px-3" title="Edit"
+                        onclick="openEditQModal('{{ i.id }}', '{{ i.question|escapejs }}', '{{ i.option1|escapejs }}', '{{ i.option2|escapejs }}', '{{ i.option3|escapejs }}', '{{ i.option4|escapejs }}', '{{ i.answer }}')">
+                    <i class="fas fa-pen text-info"></i>
+                </button>
+                <a href="/myapp/DeleteQuestion/{{ i.id }}" class="btn btn-sm btn-dark border-secondary px-3" title="Delete" onclick="return confirm('Permanently remove this question?')">
+                    <i class="fas fa-trash-alt text-danger"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="option-pill {% if i.answer == 'A' %}is-correct{% endif %}">
+                    <span class="option-letter">A</span> {{ i.option1 }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="option-pill {% if i.answer == 'B' %}is-correct{% endif %}">
+                    <span class="option-letter">B</span> {{ i.option2 }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="option-pill {% if i.answer == 'C' %}is-correct{% endif %}">
+                    <span class="option-letter">C</span> {{ i.option3 }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="option-pill {% if i.answer == 'D' %}is-correct{% endif %}">
+                    <span class="option-letter">D</span> {{ i.option4 }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <i class="fas fa-layer-group fa-5x text-light-slate opacity-25 mb-3"></i>
+        <h4 class="text-white fw-bold">Question Bank is Empty</h4>
+        <p class="text-light-slate">Start building your automated assessment by creating your first MCQ.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="addQuestionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form action="/myapp/AddTestQuestions/" method="post">
+                {% csrf_token %}
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="modal-title text-white fw-bold">Add Assessment <span style="color: var(--primary-red);">Question</span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 p-md-5">
+                    <div class="mb-4">
+                        <label class="form-label">QUESTION PROMPT</label>
+                        <textarea name="question" class="form-control" rows="3" placeholder="Enter the query or problem statement..." required></textarea>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="option-input-wrapper position-relative">
+                                <span class="option-label-tag">OPTION A</span>
+                                <input type="text" name="option1" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="option-input-wrapper position-relative">
+                                <span class="option-label-tag">OPTION B</span>
+                                <input type="text" name="option2" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="option-input-wrapper position-relative">
+                                <span class="option-label-tag">OPTION C</span>
+                                <input type="text" name="option3" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="option-input-wrapper position-relative">
+                                <span class="option-label-tag">OPTION D</span>
+                                <input type="text" name="option4" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="answer-selection-box">
+                        <label class="form-label text-white mb-3"><i class="fas fa-key me-2 text-info"></i>VALIDATED KEY (CORRECT ANSWER)</label>
+                        <select name="answer" class="form-select" required>
+                            <option value="" disabled selected>Select the correct choice...</option>
+                            <option value="A">Option A</option>
+                            <option value="B">Option B</option>
+                            <option value="C">Option C</option>
+                            <option value="D">Option D</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-gradient-submit w-100">SAVE TO BANK</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editQModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="editQForm" action="" method="post">
+                {% csrf_token %}
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="modal-title text-white fw-bold">Update <span style="color: var(--primary-blue);">Question</span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 p-md-5">
+                    <div class="mb-4">
+                        <label class="form-label">QUESTION PROMPT</label>
+                        <textarea name="question" id="eq_text" class="form-control" rows="3" required></textarea>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="option-input-wrapper position-relative">
+                                <span class="option-label-tag">OPTION A</span>
+                                <input type="text" name="option1" id="eq_o1" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="option-input-wrapper position-relative">
+                                <span class="option-label-tag">OPTION B</span>
+                                <input type="text" name="option2" id="eq_o2" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="option-input-wrapper position-relative">
+                                <span class="option-label-tag">OPTION C</span>
+                                <input type="text" name="option3" id="eq_o3" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="option-input-wrapper position-relative">
+                                <span class="option-label-tag">OPTION D</span>
+                                <input type="text" name="option4" id="eq_o4" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="answer-selection-box">
+                        <label class="form-label text-white mb-3"><i class="fas fa-key me-2 text-info"></i>VALIDATED KEY</label>
+                        <select name="answer" id="eq_ans" class="form-select" required>
+                            <option value="A">Option A</option>
+                            <option value="B">Option B</option>
+                            <option value="C">Option C</option>
+                            <option value="D">Option D</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-gradient-submit w-100">SAVE CHANGES</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openEditQModal(id, q, o1, o2, o3, o4, ans) {
+        document.getElementById('editQForm').action = "/myapp/EditTestQuestions/" + id + "/";
+        document.getElementById('eq_text').value = q;
+        document.getElementById('eq_o1').value = o1;
+        document.getElementById('eq_o2').value = o2;
+        document.getElementById('eq_o3').value = o3;
+        document.getElementById('eq_o4').value = o4;
+        document.getElementById('eq_ans').value = ans;
+        
+        var myModal = new bootstrap.Modal(document.getElementById('editQModal'));
+        myModal.show();
+    }
+</script>
+
+{% endblock %}

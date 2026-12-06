@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Command Center | Mock Interview</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-blue: #38BDF8;
+            --primary-red: #DC2626;
+            --dark-bg: #020617;
+            --panel-bg: rgba(15, 23, 42, 0.6);
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.08) 0%, transparent 70%);
+            background-size: 40px 40px, 40px 40px, 100% 100%;
+            font-family: 'Inter', sans-serif;
+            color: #FFFFFF;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* --- Vertical Power Sidebar --- */
+        .power-sidebar {
+            width: 100px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 0;
+            height: 100vh;
+            position: fixed;
+            z-index: 1000;
+        }
+
+        .sidebar-brand {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--primary-red);
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 50px;
+            text-decoration: none;
+        }
+
+        .nav-icon {
+            color: #64748b;
+            font-size: 1.4rem;
+            margin-bottom: 35px;
+            transition: 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .nav-icon:hover, .nav-icon.active {
+            color: var(--primary-blue);
+            text-shadow: 0 0 10px var(--primary-blue);
+        }
+
+        /* --- Main Layout --- */
+        .main-workspace {
+            flex: 1;
+            margin-left: 100px;
+            padding: 40px 60px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        .system-status {
+            background: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            padding: 6px 15px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        /* --- Stunning Action Cards --- */
+        .admin-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 40px;
+            height: 100%;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-12px);
+            border-color: var(--primary-blue);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .card-icon-wrapper {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            background: #020617;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.4s;
+            color: var(--primary-blue);
+        }
+
+        .admin-card:hover .card-icon-wrapper {
+            background: var(--primary-blue);
+            color: #000;
+            box-shadow: 0 0 20px var(--primary-blue);
+        }
+
+        .admin-card h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        .admin-card p {
+            color: #94A3B8;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            color: var(--primary-red);
+            font-size: 1.4rem;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        .bg-watermark {
+            position: fixed;
+            bottom: -50px;
+            right: -20px;
+            font-size: 15rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.02);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="power-sidebar">
+        <a href="/myapp/admin_adminhome" class="sidebar-brand">M</a>
+
+        <a href="/myapp/admin_adminhome" class="nav-icon {% if request.path == '/myapp/admin_adminhome' %}active{% endif %}" title="Dashboard">
+            <i class="fas fa-th-large"></i>
+        </a>
+        <a href="/myapp/admin_complaint" class="nav-icon {% if '/admin_complaint' in request.path %}active{% endif %}" title="Complaints">
+            <i class="fas fa-exclamation-triangle"></i>
+        </a>
+        <a href="/myapp/admin_changepassword" class="nav-icon {% if '/admin_changepassword' in request.path %}active{% endif %}" title="Security">
+            <i class="fas fa-lock-open"></i>
+        </a>
+
+        <a href="/myapp/login" class="logout-btn" title="Exit System"  onclick="return confirm('Are you sure you want to Logout?');">
+            <i class="fas fa-power-off"></i>
+        </a>
+    </aside>
+
+    <main class="main-workspace">
+
+        <header class="header-top animate__animated animate__fadeIn">
+            <div>
+                <h1 class="display-5 fw-800 mb-0">MOCK INTERVIEW <span style="color: var(--primary-red);">ADMIN</span></h1>
+                <p class="text-white-50 mt-1">Operational Overview • 2026</p>
+            </div>
+            <div class="system-status">
+                <i class="fas fa-circle small me-2"></i> SYSTEM OPTIMIZED
+            </div>
+        </header>
+
+        {% if request.path == '/myapp/admin_adminhome' %}
+        <div class="row g-4 mt-2 animate__animated animate__fadeInUp">
+            <div class="col-lg-4 col-md-6">
+                <a href="/myapp/admin_verifycompany" class="text-decoration-none text-white">
+                    <div class="admin-card">
+                        <div class="card-icon-wrapper"><i class="fas fa-user-shield"></i></div>
+                        <h3>Verify Company</h3>
+                        <p>Authenticate corporate partners and review compliance documents.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <a href="/myapp/admin_viewusers" class="text-decoration-none text-white">
+                    <div class="admin-card">
+                        <div class="card-icon-wrapper"><i class="fas fa-users-gear"></i></div>
+                        <h3>User Directory</h3>
+                        <p>Manage the candidate database and monitor platform activity.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <a href="/myapp/admin_viewfeedback" class="text-decoration-none text-white">
+                    <div class="admin-card">
+                        <div class="card-icon-wrapper"><i class="fas fa-chart-line"></i></div>
+                        <h3>System Feedback</h3>
+                        <p>Analyze operational data and infrastructure performance.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <a href="/myapp/admin_viewcompanyreviewandrating" class="text-decoration-none text-white">
+                    <div class="admin-card">
+                        <div class="card-icon-wrapper"><i class="fas fa-star-half-stroke"></i></div>
+                        <h3>Market Ratings</h3>
+                        <p>Oversee company culture scores and transparency ratings.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="content-body mt-4">
+            {% block body %}
+            {% endblock %}
+        </div>
+
+        <div class="bg-watermark">ADMIN</div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

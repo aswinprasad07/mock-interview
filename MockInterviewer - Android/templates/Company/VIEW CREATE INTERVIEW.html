@@ -1,0 +1,247 @@
+{% extends 'company/COMPANY HOME.html' %}
+
+{% block body %}
+<style>
+    /* --- Layout Container --- */
+    .interview-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    /* --- Question Card Styling - Updated to Blue/Red Theme --- */
+    .q-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        margin-bottom: 25px;
+        transition: 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Gradient Left Accent instead of solid graphite */
+    .q-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 5px; height: 100%;
+        background: linear-gradient(180deg, var(--primary-blue), var(--primary-red));
+        opacity: 0.8;
+    }
+
+    .q-card:hover {
+        transform: translateX(8px);
+        border-color: var(--primary-blue);
+        background: rgba(30, 41, 59, 0.4);
+    }
+
+    .q-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 30px;
+    }
+
+    .answer-box {
+        background: #020617; /* Matches login deep dark */
+        border-radius: 16px;
+        padding: 25px;
+        margin: 0 30px 30px 30px;
+        border: 1px solid rgba(56, 189, 248, 0.1);
+    }
+
+    .answer-label {
+        color: var(--primary-blue);
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .answer-text {
+        color: #E2E8F0; /* Brighter slate for better reading */
+        line-height: 1.7;
+        font-size: 1rem;
+    }
+
+    /* --- Modal & Form Styling --- */
+    .modal-content {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 28px;
+        overflow: hidden;
+    }
+
+    .modal-header::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 5px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+    }
+
+    .form-label {
+        color: #94A3B8;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        letter-spacing: 1px;
+    }
+
+    .form-control {
+        background: #020617 !important;
+        border: 1px solid #1E293B !important;
+        color: white !important;
+        border-radius: 14px !important;
+        padding: 15px !important;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-red) !important;
+        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1) !important;
+    }
+
+    /* Gradient Button matching Login/Home */
+    .btn-gradient {
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+        color: white;
+        font-weight: 800;
+        border-radius: 14px;
+        padding: 16px;
+        text-transform: uppercase;
+        border: none;
+        transition: 0.3s;
+        letter-spacing: 1px;
+    }
+
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(220, 38, 38, 0.3);
+        filter: brightness(1.1);
+        color: white;
+    }
+
+    .text-light-slate {
+        color: #94A3B8;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="container py-5 interview-container">
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <button onclick="history.back()" class="btn btn-link p-0 text-decoration-none text-light-slate small fw-bold border-0 mb-2">
+                <i class="fas fa-arrow-left me-2"></i> BACK TO VACANCY
+            </button>
+            <h2 class="text-white fw-800">Mock <span style="color: var(--primary-red);">Interview</span> Script</h2>
+            <p class="text-light-slate mb-0">Prepare targeted questions and model answers for candidate evaluations.</p>
+        </div>
+        <button class="btn btn-gradient px-4" data-bs-toggle="modal" data-bs-target="#addIModal">
+            <i class="fas fa-plus me-2"></i> ADD QUESTION
+        </button>
+    </div>
+
+    {% for i in data %}
+    <div class="q-card shadow-lg animate__animated animate__fadeInUp">
+        <div class="q-header">
+            <div class="d-flex gap-3">
+                <span class="fw-bold" style="color: var(--primary-blue);">Q{{ forloop.counter }}.</span>
+                <h5 class="text-white fw-bold mb-0" style="line-height: 1.5; font-size: 1.15rem;">{{ i.question }}</h5>
+            </div>
+            <div class="d-flex gap-2 ms-4">
+                <button class="btn btn-sm btn-dark border-secondary px-3"
+                        onclick="openEditIModal('{{ i.id }}', '{{ i.question|escapejs }}', '{{ i.answer|escapejs }}')">
+                    <i class="fas fa-pen text-info"></i>
+                </button>
+                <a href="/myapp/DeleteInterviewQuestion/{{ i.id }}" class="btn btn-sm btn-dark border-secondary px-3" onclick="return confirm('Delete this interview question?')">
+                    <i class="fas fa-trash text-danger"></i>
+                </a>
+            </div>
+        </div>
+        <div class="answer-box">
+            <span class="answer-label"><i class="fas fa-lightbulb me-2"></i>Evaluation Guidelines</span>
+            <div class="answer-text">{{ i.answer|linebreaks }}</div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <div class="opacity-25 mb-4"><i class="fas fa-comments fa-5x text-white"></i></div>
+        <h4 class="text-white fw-bold">No Questions Configured</h4>
+        <p class="text-light-slate">Click "Add Question" to begin building your technical interview guide.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="addIModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form action="/myapp/AddInterViewQuestion/" method="post">
+                {% csrf_token %}
+                <div class="modal-header border-0 p-4">
+                    <h5 class="text-white fw-bold">Create Interview <span style="color: var(--primary-red);">Question</span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 p-md-5 pt-0">
+                    <div class="mb-4">
+                        <label class="form-label">Interview Prompt</label>
+                        <textarea name="question" class="form-control" rows="3" placeholder="e.g. How would you handle a production database failure?" required></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Ideal Response / Criteria</label>
+                        <textarea name="answer" class="form-control" rows="5" placeholder="Define key points you expect the candidate to mention..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-gradient w-100">COMMIT TO SCRIPT</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editIModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="editIForm" action="" method="post">
+                {% csrf_token %}
+                <div class="modal-header border-0 p-4">
+                    <h5 class="text-white fw-bold">Update <span style="color: var(--primary-blue);">Question</span> Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 p-md-5 pt-0">
+                    <div class="mb-4">
+                        <label class="form-label">Interview Prompt</label>
+                        <textarea name="question" id="ei_question" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Ideal Response / Criteria</label>
+                        <textarea name="answer" id="ei_answer" class="form-control" rows="5" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-gradient w-100">SAVE UPDATES</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openEditIModal(id, q, a) {
+        document.getElementById('editIForm').action = "/myapp/EditInterViewQuestion/" + id + "/";
+        document.getElementById('ei_question').value = q;
+        document.getElementById('ei_answer').value = a;
+        
+        var myModal = new bootstrap.Modal(document.getElementById('editIModal'));
+        myModal.show();
+    }
+</script>
+
+{% endblock %}

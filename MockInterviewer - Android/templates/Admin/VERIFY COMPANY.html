@@ -1,0 +1,268 @@
+{% extends 'Admin/ADMIN HOME.html' %}
+
+{% block body %}
+<style>
+    /* --- Verification Workspace --- */
+    .verification-container {
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    .verification-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 25px;
+        margin-top: 20px;
+    }
+
+    /* --- Company Action Card --- */
+    .company-card {
+        background: var(--panel-bg);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 0;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+    }
+
+    .company-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--primary-blue);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Top Strip Based on Status */
+    .status-strip {
+        height: 5px;
+        width: 100%;
+        background: #64748b;
+    }
+    .status-pending { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .status-approved { background: linear-gradient(90deg, #10b981, #3b82f6); }
+
+    .card-main {
+        padding: 30px;
+    }
+
+    /* Branding Section */
+    .company-identity {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .logo-frame {
+        width: 70px;
+        height: 70px;
+        background: #020617;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .logo-frame img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .company-meta h4 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        margin-bottom: 4px;
+        color: #fff;
+        font-size: 1.2rem;
+    }
+
+    .company-meta a {
+        font-size: 0.8rem;
+        color: var(--primary-blue);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    /* Data List */
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .detail-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .detail-value {
+        font-size: 0.9rem;
+        color: #e2e8f0;
+        font-weight: 600;
+    }
+
+    /* Action Tray */
+    .action-tray {
+        background: rgba(15, 23, 42, 0.8);
+        padding: 20px 30px;
+        display: flex;
+        gap: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-action {
+        flex: 1;
+        border-radius: 12px;
+        padding: 10px;
+        font-weight: 800;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+        text-decoration: none;
+        text-align: center;
+    }
+
+    .btn-approve {
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        color: #4ade80;
+    }
+
+    .btn-approve:hover {
+        background: #10b981;
+        color: #000;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-reject {
+        background: rgba(220, 38, 38, 0.1);
+        border: 1px solid rgba(220, 38, 38, 0.3);
+        color: #f87171;
+    }
+
+    .btn-reject:hover {
+        background: #dc2626;
+        color: #fff;
+        box-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
+    }
+
+    .proof-badge {
+        background: rgba(56, 189, 248, 0.1);
+        color: var(--primary-blue);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        text-decoration: none;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="verification-container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="text-white fw-800 mb-1">Corporate <span style="color: var(--primary-red);">Overview</span></h2>
+            <p class="text-white-50 mb-0">Review and authorize partner organizations for platform access.</p>
+        </div>
+        <div class="system-status px-3">
+            <span class="small fw-800">{{ data|length }} TOTAL REQUESTS</span>
+        </div>
+    </div>
+
+    <div class="verification-grid">
+        {% for i in data %}
+        <div class="company-card">
+            <div class="status-strip {% if i.status == 'pending' %}status-pending{% else %}status-approved{% endif %}"></div>
+
+            <div class="card-main">
+                <div class="company-identity">
+                    <div class="logo-frame shadow-lg">
+                        <img src="{{ i.logo.url }}" alt="Logo">
+                    </div>
+                    <div class="company-meta">
+                        <h4>{{ i.name }}</h4>
+                        <a href="{{ i.website }}" target="_blank"><i class="fas fa-external-link-alt me-1"></i> Visit Website</a>
+                    </div>
+                </div>
+
+                <div class="detail-list">
+                    <div class="detail-row">
+                        <span class="detail-label">Email</span>
+                        <span class="detail-value text-lowercase">{{ i.email }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Contact</span>
+                        <span class="detail-value">{{ i.phone }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Documentation</span>
+                        <a href="{{ i.proof.url }}" class="proof-badge" download>
+                            <i class="fas fa-file-pdf me-1"></i> View Proof
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-tray">
+                {% if i.status == 'pending' %}
+                    <a href="/myapp/accept_company/{{ i.id }}" class="btn-action btn-approve">
+                        <i class="fas fa-check-circle me-1"></i> Approve
+                    </a>
+                    <a href="/myapp/reject_company/{{ i.id }}" class="btn-action btn-reject">
+                        <i class="fas fa-times-circle me-1"></i> Reject
+                    </a>
+                                    {% elif i.status == 'Company' %}
+
+                    <div class="text-center w-100 py-2">
+                        <span class="badge rounded-pill {% if i.status == 'Company' %}bg-success{% else %}bg-danger{% endif %} px-4 text-uppercase" style="letter-spacing: 1.5px;">
+                            Accepted
+                        </span>
+                    </div>
+                                         <a href="/myapp/reject_company/{{ i.id }}" class="btn-action btn-reject">
+                        <i class="fas fa-times-circle me-1"></i> Reject
+                    </a>
+                                {% elif i.status == 'rejected' %}
+
+                    <div class="text-center w-100 py-2">
+                        <span class="badge rounded-pill {% if i.status == 'Company' %}bg-success{% else %}bg-danger{% endif %} px-4 text-uppercase" style="letter-spacing: 1.5px;">
+                            Rejected
+                        </span>
+                    </div>
+                               <a href="/myapp/accept_company/{{ i.id }}" class="btn-action btn-approve">
+                        <i class="fas fa-check-circle me-1"></i> Approve
+                    </a>
+
+                {% else %}
+
+                    <div class="text-center w-100 py-2">
+                        <span class="badge rounded-pill {% if i.status == 'Company' %}bg-success{% else %}bg-danger{% endif %} px-4 text-uppercase" style="letter-spacing: 1.5px;">
+                            {{ i.status }}
+                        </span>
+                    </div>
+                    {% if i.status == 'Company' %}
+
+                        {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="opacity-25 mb-3"><i class="fas fa-building-circle-exclamation fa-4x text-white"></i></div>
+            <h4 class="text-white-50">No verification requests found.</h4>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

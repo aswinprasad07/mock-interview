@@ -1,0 +1,196 @@
+{% extends 'Admin/ADMIN HOME.html' %}
+
+{% block body %}
+<style>
+    /* --- Sentiment Workspace --- */
+    .sentiment-container {
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    /* --- Review Card Grid --- */
+    .review-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    .review-card {
+        background: var(--panel-bg);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 30px;
+        transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .review-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--primary-red);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Header: User & Company Relation */
+    .review-identity {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+
+    .user-info h5 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 2px;
+        font-size: 1.1rem;
+    }
+
+    .target-company {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--primary-blue);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .date-badge {
+        font-size: 0.7rem;
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    /* Rating Stars Glow */
+    .rating-glow {
+        color: #fbbf24;
+        font-size: 0.9rem;
+        text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+        margin-bottom: 15px;
+        background: rgba(251, 191, 36, 0.05);
+        padding: 5px 12px;
+        border-radius: 8px;
+        display: inline-block;
+    }
+
+    /* Review Content */
+    .review-body {
+        background: rgba(2, 6, 23, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        border-radius: 15px;
+        padding: 20px;
+        font-style: italic;
+        color: #cbd5e1;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        flex-grow: 1;
+        position: relative;
+    }
+
+    .review-body::before {
+        content: '"';
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 3rem;
+        color: rgba(255, 255, 255, 0.05);
+        font-family: serif;
+    }
+
+    /* Status Indicator */
+    .card-footer {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #64748b;
+    }
+
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #10b981;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="sentiment-container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="text-white fw-800 mb-1">Company <span style="color: var(--primary-red);">Evaluation</span></h2>
+            <p class="text-white-50 mb-0">Monitor candidate-generated reviews and market transparency ratings.</p>
+        </div>
+        <div class="system-status px-3">
+            <span class="small fw-800">{{ data|length }} ACTIVE REVIEWS</span>
+        </div>
+    </div>
+
+    {% if data %}
+    <div class="review-grid">
+        {% for i in data %}
+        <div class="review-card animate__animated animate__fadeInUp">
+            <div class="review-identity">
+                <div class="user-info">
+                    <h5>{{ i.USER.name }}</h5>
+                    <div class="target-company">
+                        <i class="fas fa-building me-1"></i> {{ i.COMPANY.name }}
+                    </div>
+                </div>
+                <div class="date-badge">
+                    {{ i.date }}
+                </div>
+            </div>
+
+            <div class="rating-container">
+                <div class="rating-glow">
+                    {% for star in "12345" %}
+                        {% if forloop.counter <= i.rating|add:0 %}
+                            <i class="fas fa-star"></i>
+                        {% else %}
+                            <i class="far fa-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span class="ms-2 text-white">({{ i.rating }}/5)</span>
+                </div>
+            </div>
+
+            <div class="review-body">
+                {{ i.review }}
+            </div>
+
+            <div class="card-footer">
+                <div class="pulse-dot"></div>
+                VERIFIED SUBMISSION
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 mt-5">
+        <div class="opacity-10 mb-3"><i class="fas fa-star-half-stroke fa-6x text-white"></i></div>
+        <h4 class="text-white-50">No Sentiment Data Available</h4>
+        <p class="text-muted">The feedback loop for companies is currently empty.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Animation stagger for cards
+    document.querySelectorAll('.review-card').forEach((card, index) => {
+        card.style.animationDelay = (index * 0.1) + 's';
+    });
+</script>
+
+{% endblock %}

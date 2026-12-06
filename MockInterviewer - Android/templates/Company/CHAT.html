@@ -1,0 +1,298 @@
+
+    <html class="dark" lang="en">
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Recruitment Comms - Executive Hub</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Oswald:wght@700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "navy-dark": "#0F172A",
+                        "navy-panel": "#1E293B",
+                        "tech-blue": "#38BDF8",
+                        "crimson-red": "#DC2626",
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body, html {
+            height: 100%;
+            overflow: hidden;
+            background-color: #0F172A;
+            margin: 0;
+        }
+
+        /* --- UNIQUE SCOPED WRAPPER --- */
+        .rec-chat-main-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            height: 92vh;
+            background: #1E293B;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+
+            /* Opening Animation */
+            opacity: 0;
+            transform: scale(0.95) translateY(20px);
+            animation: recChatPopIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes recChatPopIn {
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Scoped Header */
+        .rec-chat-header {
+            background: #0F172A;
+            padding: 20px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .rec-chat-avatar-ring {
+            position: relative;
+            padding: 2px;
+            background: linear-gradient(135deg, #38BDF8, #DC2626);
+            border-radius: 50%;
+        }
+
+        /* Scoped Message Container */
+        .rec-chat-messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: #0F172A;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* --- MAX LENGTH & UNIQUE BUBBLE CLASSES --- */
+        .rec-chat-bubble {
+            max-width: 65%;
+            padding: 14px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            position: relative;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: pre-wrap;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .rec-chat-sent {
+            background: #1E293B;
+            color: #F8FAFC;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .rec-chat-received {
+            background: #38BDF8;
+            color: #0F172A;
+            font-weight: 500;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .rec-chat-time-sent { color: #64748B; font-size: 10px; margin-top: 5px; text-align: right; display: block; font-weight: 700; }
+        .rec-chat-time-received { color: rgba(15, 23, 42, 0.6); font-size: 10px; margin-top: 5px; display: block; font-weight: 800; }
+
+        /* Scoped Input Area */
+        .rec-chat-input-bar {
+            padding: 25px 35px;
+            background: #1E293B;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .rec-chat-input-field-wrap {
+            background: #0F172A;
+            border: 1px solid #334155;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            padding: 5px 10px 5px 20px;
+        }
+
+        .rec-chat-textarea {
+            background: transparent !important;
+            border: none !important;
+            color: white !important;
+            flex: 1;
+            padding: 10px 0;
+            outline: none !important;
+            box-shadow: none !important;
+            max-height: 100px;
+            resize: none;
+        }
+
+        .rec-chat-send-btn {
+            width: 45px;
+            height: 45px;
+            background: #DC2626;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .rec-chat-send-btn:hover { background: #B91C1C; transform: scale(1.05); }
+
+        /* Scrollbar */
+        .rec-chat-messages-area::-webkit-scrollbar { width: 4px; }
+        .rec-chat-messages-area::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <div class="rec-chat-main-wrapper">
+        <header class="rec-chat-header">
+            <div class="flex items-center gap-4">
+                <div class="rec-chat-avatar-ring">
+                    <img id="header-avatar" class="w-12 h-12 rounded-full border-2 border-navy-dark object-cover" src="" alt="User">
+                </div>
+                <div>
+                    <h6 id="chat-user-name" class="font-[Oswald] text-white uppercase tracking-wider text-lg m-0">Terminal Initializing...</h6>
+                    <div class="flex items-center gap-2 bg-green-500/10 text-green-500 px-2 py-0.5 rounded-full text-[10px] font-black uppercase">
+                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                        Secure Protocol
+                    </div>
+                </div>
+            </div>
+            <a href="/myapp/company_viewapplications" class="text-slate-500 hover:text-tech-blue transition-colors">
+                <h1>< Back to View Applicants</h1>
+            </a>
+        </header>
+
+        <div class="rec-chat-messages-area" id="chat-display-box">
+            </div>
+
+        <div class="rec-chat-input-bar">
+            <div class="rec-chat-input-field-wrap">
+                <button class="text-slate-500 mr-3 border-none bg-transparent cursor-pointer">
+                    <span class="material-symbols-outlined">attach_file_add</span>
+                </button>
+                <textarea id="textfield" class="rec-chat-textarea" placeholder="Type recruitment command..." rows="1"></textarea>
+                <button class="rec-chat-send-btn ml-3" id="button">
+                    <span class="material-symbols-outlined">send</span>
+                </button>
+            </div>
+            <p class="text-[9px] text-slate-500 mt-3 uppercase font-bold tracking-[2px] text-center m-0">
+                Encrypted Recruitment Comms Channel
+            </p>
+        </div>
+    </div>
+
+    <input type="hidden" id="toid_input" value="{{ toid }}" />
+
+    <script>
+        $(document).ready(function(){
+            loadMessages();
+            setInterval(loadMessages, 2000);
+
+            $('#textfield').on('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+
+            $('#textfield').on('keypress', function(e) {
+                if (e.which === 13 && !e.shiftKey) {
+                    e.preventDefault();
+                    $('#button').click();
+                }
+            });
+        });
+
+        var lastMsgCount = 0;
+
+        function loadMessages() {
+            $.ajax({
+                url: "/myapp/chat_view/",
+                type: "GET",
+                dataType: "json",
+                success: function(dat) {
+                    var data = dat["data"];
+                    var user_lid = dat["toid"];
+
+                    if (data.length !== lastMsgCount) {
+                        lastMsgCount = data.length;
+
+                        // Update Header
+                        $("#header-avatar").attr('src', dat["photo"]);
+                        $("#chat-user-name").text(dat["name"]);
+
+                        $("#chat-display-box").html("");
+
+                        if (data.length === 0) {
+                            $("#chat-display-box").append(`
+                                <div class="flex flex-col items-center justify-center h-full opacity-10">
+                                    <span class="material-symbols-outlined text-8xl text-white">shield_with_heart</span>
+                                    <h5 class="font-[Oswald] text-white uppercase text-xl mt-4">Buffer Ready</h5>
+                                </div>
+                            `);
+                        } else {
+                            for(var i = 0; i < data.length; i++) {
+                                var isMe = (data[i]['from'] != user_lid);
+                                var alignClass = isMe ? "items-end" : "items-start";
+                                var bubbleClass = isMe ? "rec-chat-sent" : "rec-chat-received";
+                                var timeClass = isMe ? "rec-chat-time-sent" : "rec-chat-time-received";
+
+                                $("#chat-display-box").append(`
+                                    <div class="flex flex-col ${alignClass}">
+                                        <div class="rec-chat-bubble ${bubbleClass}">${data[i]['message']}</div>
+                                        <span class="${timeClass}">${formatTime(data[i]['date'])}</span>
+                                    </div>
+                                `);
+                            }
+                            var box = document.getElementById('chat-display-box');
+                            box.scrollTop = box.scrollHeight;
+                        }
+                    }
+                }
+            });
+        }
+
+        $("#button").click(function() {
+            var msg = $("#textfield").val().trim();
+            if (msg === "") return;
+
+            $.ajax({
+                url: "/myapp/chat_send/" + encodeURIComponent(msg),
+                type: "GET",
+                success: function() {
+                    $("#textfield").val("");
+                    $('#textfield').css('height', 'auto');
+                    loadMessages();
+                }
+            });
+        });
+
+        function formatTime(dateStr) {
+            var d = new Date(dateStr);
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+    </script>
+</body>
+</html>

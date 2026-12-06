@@ -1,0 +1,256 @@
+{% extends 'Company/COMPANY HOME.html' %}
+{% block body %}
+
+<style>
+    /* --- Intelligence Workspace --- */
+    .intelligence-container {
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    .applicant-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    /* --- Entity Card --- */
+    .entity-card {
+        background: var(--dp-gray);
+        border-radius: 28px;
+        border: 1px solid var(--dp-border);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .entity-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--dp-red);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Top Progress Bar */
+    .card-progress {
+        height: 5px;
+        width: 100%;
+        position: absolute;
+        top: 0;
+    }
+    .status-pending { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .status-approved { background: linear-gradient(90deg, #10b981, #3b82f6); }
+    .status-rejected { background: #333; }
+
+    .entity-body {
+        padding: 25px 30px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Identity Row */
+    .identity-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .photo-vault {
+        width: 65px;
+        height: 65px;
+        border-radius: 15px;
+        border: 2px solid #333;
+        overflow: hidden;
+        background: #000;
+        flex-shrink: 0;
+    }
+
+    .photo-vault img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .identity-meta h4 {
+        font-family: 'Oswald', sans-serif;
+        color: #fff;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 1.1rem;
+    }
+
+    .job-identifier {
+        font-size: 0.65rem;
+        color: var(--dp-red);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    /* --- HIGHLIGHT: RESUME ASSET VAULT --- */
+    .resume-highlight-box {
+        background: rgba(209, 37, 49, 0.08); /* Subtle brand red tint */
+        border: 1px solid rgba(209, 37, 49, 0.2);
+        border-radius: 16px;
+        padding: 15px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 5px;
+        transition: 0.3s;
+        text-decoration: none !important;
+    }
+
+    .resume-highlight-box:hover {
+        background: rgba(209, 37, 49, 0.15);
+        border-color: var(--dp-red);
+    }
+
+    .resume-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .resume-icon {
+        font-size: 1.5rem;
+        color: var(--dp-red);
+    }
+
+    .resume-label {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .resume-title {
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+
+    .resume-subtitle {
+        color: #888;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+
+    .view-arrow {
+        color: var(--dp-red);
+        font-size: 0.8rem;
+    }
+
+    /* --- Command Action Tray --- */
+    .command-tray {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px 30px;
+        display: flex;
+        gap: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-command {
+        flex: 1;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        text-decoration: none !important;
+        text-align: center;
+        letter-spacing: 1px;
+        transition: 0.3s;
+    }
+
+    .btn-authorize { border: 1px solid #10b981; color: #10b981; }
+    .btn-authorize:hover { background: #10b981; color: #000; }
+
+    .btn-terminate { border: 1px solid var(--dp-red); color: var(--dp-red); }
+    .btn-terminate:hover { background: var(--dp-red); color: white; }
+
+    .btn-comms { background: var(--dp-red); color: white; border: none; }
+    .btn-comms:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(209, 37, 49, 0.3); }
+
+    .status-badge {
+        width: 100%;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #444;
+        text-transform: uppercase;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="intelligence-container">
+    <div class="mb-4">
+        <h2 class="page-header">Applicant <span style="color: var(--dp-red);">Intelligence Grid</span></h2>
+        <p class="small">Access core candidate assets and manage recruitment workflow.</p>
+    </div>
+
+    <div class="applicant-grid">
+        {% for i in data %}
+        <div class="entity-card">
+            <div class="card-progress {% if i.status == 'pending' %}status-pending{% elif i.status == 'Approved' %}status-approved{% else %}status-rejected{% endif %}"></div>
+
+            <div class="entity-body">
+                <div class="identity-row">
+                    <div class="photo-vault">
+                        <img src="{{ i.USER.photo.url }}" alt="Candidate">
+                    </div>
+                    <div class="identity-meta">
+                        <span class="job-identifier">{{ i.VACCANCY.position }}</span>
+                        <h4>{{ i.USER.name }}</h4>
+                        <span class="timestamp" style="font-size: 0.7rem; color: #555;">Logged: {{ i.date }}</span>
+                    </div>
+                </div>
+
+                <a href="{{ i.USER.resume.url }}" target="_blank" class="resume-highlight-box">
+                    <div class="resume-info">
+                        <i class="fas fa-file-pdf resume-icon"></i>
+                        <div class="resume-label">
+                            <span class="resume-title">PRIMARY_RESUME_ASSET</span>
+                            <span class="resume-subtitle">Click to Open Documentation</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-external-link-alt view-arrow"></i>
+                </a>
+            </div>
+
+            <div class="command-tray">
+                {% if i.status == 'pending' %}
+                    <a href="/myapp/AcceptCandidate/{{ i.id }}/" class="btn-command btn-authorize">
+                        <i class="fas fa-check me-1"></i> AUTHORIZE
+                    </a>
+                    <a href="/myapp/RejectCandidate/{{ i.id }}/" class="btn-command btn-terminate">
+                        <i class="fas fa-times me-1"></i> TERMINATE
+                    </a>
+                {% elif i.status == 'approved' %}
+                    <a href="/myapp/chat/{{ i.USER.LOGIN.id }}/" class="btn-command btn-comms">
+                        <i class="fas fa-comments me-1"></i> OPEN Chat
+                    </a>
+                {% else %}
+                    <div class="status-badge">
+                        <i class="fas fa-lock me-1"></i> ACCESS TERMINATED
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-database fa-4x text-muted opacity-25 mb-3"></i>
+            <h4 class="text-white-50">No candidate entities found.</h4>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
